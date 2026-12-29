@@ -31,6 +31,12 @@ stream fails to open, it falls back to the device's default layout. The app
 mixer is still made from the first opened stream's layout, so with a stereo
 stream it is a stereo mixer and nothing else changes.
 
+The stereo attempt always uses `open_stream()` so a refusal goes straight to
+the default-layout retry; only that retry may use `open_sink_or_fallback()`
+(other supported configurations) when `fallback` is set, so the supported
+configurations are never scanned twice. `open_attempts` holds that sequence
+and has its own test.
+
 ## Alternatives
 
 - Fill the surround channels in Quill's own mixer: needs a
@@ -43,8 +49,9 @@ stream it is a stereo mixer and nothing else changes.
 
 ## Verified
 
-- `cargo test --features demo-capture --bin quill -- ui::audio`: 103 passed,
-  including the new `a_surround_output_is_opened_as_stereo`.
+- `cargo test --features demo-capture --bin quill -- ui::audio`: 104 passed,
+  including `a_surround_output_is_opened_as_stereo` and
+  `a_surround_open_tries_stereo_first_without_the_fallback_scan`.
 - On the G633 (8 channels, 44.1 kHz, Windows): `open_device` on the real
   default device opened a 2-channel, 44.1 kHz, F32 stream (the default
   configuration is 8-channel). A 44.1 kHz stereo clip played through the old
